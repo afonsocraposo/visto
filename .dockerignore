@@ -23,6 +23,5 @@ frontend/.prettierrc.json
 # Repository documentation and CI configuration
 .github
 README.md
-CHANGELOG.md
 SPEC.md
 PROJECT-IMPROVEMENT-PLAN.md

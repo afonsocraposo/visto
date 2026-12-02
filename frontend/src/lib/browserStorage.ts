@@ -23,6 +23,14 @@ export function readStoredChoice<T extends string>(
   }
 }
 
+export function readStoredText(kind: BrowserStorageKind, key: string): string | null {
+  try {
+    return browserStorage(kind)?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function writeStoredChoice(kind: BrowserStorageKind, key: string, value: string): void {
   try {
     browserStorage(kind)?.setItem(key, value);
