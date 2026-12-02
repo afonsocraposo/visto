@@ -2980,3 +2980,108 @@ label.tracking-row {
     outline-offset: 1px;
   }
 }
+
+/* Stats and ranking: one column, phone first. */
+.stats-panel {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+.stats-card {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+}
+.stats-time {
+  margin: 0;
+  font-size: clamp(1.75rem, 7vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stats-compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.stats-compare-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stats-compare-time {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.stats-compare-row .stats-bar {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+}
+.stats-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--visto-border);
+  overflow: hidden;
+}
+.stats-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--visto-accent);
+  transition: width 700ms var(--visto-ease-standard);
+}
+.ranking-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ranking-row {
+  display: grid;
+  grid-template-columns: 1.5rem auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--visto-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--visto-surface);
+}
+.ranking-row[data-me] {
+  border-color: var(--visto-accent);
+  background: var(--visto-accent-soft);
+}
+button.ranking-row:hover {
+  border-color: var(--visto-border-strong);
+}
+.ranking-place {
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ranking-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ranking-name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ranking-time {
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stats-bar > span {
+    transition: none;
+  }
+}

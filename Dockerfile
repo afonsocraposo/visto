@@ -5,6 +5,7 @@ COPY frontend/package.json frontend/package-lock.json ./
 COPY frontend/scripts/install-git-hooks.mjs ./scripts/install-git-hooks.mjs
 RUN npm ci
 COPY version.txt ./version.txt
+COPY CHANGELOG.md ./CHANGELOG.md
 COPY frontend/ ./
 RUN npm run build
 

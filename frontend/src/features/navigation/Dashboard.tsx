@@ -11,6 +11,7 @@ import { RouteLink } from "../../components/RouteLink";
 import { navItems } from "./navItems";
 import { requestUpNextScroll } from "../watch/upNextScroll";
 import { WatchHistoryReveal } from "../watch/WatchHistoryReveal";
+import { WhatsNewDialog } from "../whatsNew/WhatsNewDialog";
 import type { LibraryStatus, MediaDetailTarget, Tab, Theme, User } from "../../types";
 import type { LibraryMediaFilter } from "../library/mediaFilter";
 import { api, connectionUnavailableEvent } from "../../lib/api";
@@ -239,6 +240,8 @@ export function Dashboard({
           </Alert>
         )}
       </Modal>
+      {/* Wait for the import prompt so the two dialogs never stack. */}
+      {!importWelcome.isPending && importWelcome.data?.pending !== true && <WhatsNewDialog />}
       <AppShell.Main className="visto-main">
         {!online && (
           <Alert color="yellow" mb="md">

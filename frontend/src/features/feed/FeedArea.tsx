@@ -7,8 +7,9 @@ import { FeedPanel } from "./FeedPanel";
 import type { MediaDetailTarget } from "../../types";
 import { readStoredChoice, writeStoredChoice } from "../../lib/browserStorage";
 import { SectionTabs } from "../../components/SectionTabs";
+import { RankingPanel } from "../stats/StatsPanel";
 
-type FeedSection = "history" | "community";
+type FeedSection = "history" | "community" | "ranking";
 
 export function FeedArea({
   onOpenDetail,
@@ -21,7 +22,12 @@ export function FeedArea({
 }) {
   const tabStorageKey = `visto:tab:${userID}:feed`;
   const [section, setSection] = useState<FeedSection>(() =>
-    readStoredChoice("local", tabStorageKey, ["history", "community"] as const, "history"),
+    readStoredChoice(
+      "local",
+      tabStorageKey,
+      ["history", "community", "ranking"] as const,
+      "history",
+    ),
   );
   const [directoryOpen, setDirectoryOpen] = useState(false);
 
@@ -56,13 +62,16 @@ export function FeedArea({
         options={[
           { value: "history", label: "History" },
           { value: "community", label: "Community" },
+          { value: "ranking", label: "Ranking" },
         ]}
       />
       <div key={section} className="section-panel">
         {section === "history" ? (
           <HistoryPanel onOpenDetail={onOpenDetail} groupByDay />
-        ) : (
+        ) : section === "community" ? (
           <FeedPanel onOpenDetail={onOpenDetail} onOpenUser={onOpenUser} />
+        ) : (
+          <RankingPanel onOpenUser={onOpenUser} />
         )}
       </div>
     </section>

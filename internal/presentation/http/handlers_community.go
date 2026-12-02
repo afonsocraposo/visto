@@ -140,3 +140,63 @@ func communityUserActivity(authService *auth.Service, profileService *profile.Se
 		writeJSON(w, http.StatusOK, page)
 	}
 }
+
+func writeStats[T any](w http.ResponseWriter, value T, err error) {
+	switch {
+	case errors.Is(err, feed.ErrInvalidStatsRange):
+		writeError(w, http.StatusBadRequest, err.Error())
+	case err != nil:
+		writeError(w, http.StatusServiceUnavailable, "stats are temporarily unavailable")
+	default:
+		writeJSON(w, http.StatusOK, value)
+	}
+}
+
+func profileStats(authService *auth.Service, service *feed.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user, ok := authenticatedUser(w, r, authService)
+		if !ok {
+			return
+		}
+		if service == nil {
+			writeError(w, http.StatusServiceUnavailable, "feed is not configured")
+			return
+		}
+		stats, err := service.UserStats(r.Context(), user.ID, r.URL.Query().Get("range"))
+		writeStats(w, stats, err)
+	}
+}
+
+func communityUserStats(authService *auth.Service, profileService *profile.Service, service *feed.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		person, ok := sharedUser(w, r, authService, profileService)
+		if !ok {
+			return
+		}
+		if !person.Sharing {
+			writeError(w, http.StatusForbidden, "these stats are private")
+			return
+		}
+		if service == nil {
+			writeError(w, http.StatusServiceUnavailable, "feed is not configured")
+			return
+		}
+		stats, err := service.UserStats(r.Context(), person.ID, r.URL.Query().Get("range"))
+		writeStats(w, stats, err)
+	}
+}
+
+func communityRanking(authService *auth.Service, service *feed.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user, ok := authenticatedUser(w, r, authService)
+		if !ok {
+			return
+		}
+		if service == nil {
+			writeError(w, http.StatusServiceUnavailable, "feed is not configured")
+			return
+		}
+		ranking, err := service.Ranking(r.Context(), user.ID, r.URL.Query().Get("range"))
+		writeStats(w, ranking, err)
+	}
+}

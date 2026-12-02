@@ -36,10 +36,12 @@ export function LibraryPanel({
   onOpenDetail,
   onOpenList,
   headerAction,
+  tabs,
 }: {
   onOpenDetail?: (target: MediaDetailTarget) => void;
   onOpenList?: (status: LibraryStatus, mediaFilter: LibraryMediaFilter) => void;
   headerAction?: ReactNode;
+  tabs?: ReactNode;
 }) {
   const navigate = useNavigate();
   const userID = useSessionUserID();
@@ -78,10 +80,16 @@ export function LibraryPanel({
       {headerAction}
     </Group>
   );
+  const top = (
+    <>
+      {heading}
+      {tabs}
+    </>
+  );
   if (libraries.some((library) => library.isPending) || anyLibrary.isPending)
     return (
       <>
-        {heading}
+        {top}
         <Group className="library-controls" justify="space-between">
           <Skeleton height={36} width={200} radius="md" />
           <Skeleton height={36} width={150} radius="md" />
@@ -99,7 +107,7 @@ export function LibraryPanel({
   if (libraries.some((library) => library.isError) || anyLibrary.isError)
     return (
       <>
-        {heading}
+        {top}
         <QueryError
           message="Could not load your library."
           onRetry={() =>
@@ -111,7 +119,7 @@ export function LibraryPanel({
   if (libraries.every((library) => !library.data?.items.length) && !anyLibrary.data?.items.length)
     return (
       <>
-        {heading}
+        {top}
         <Paper className="library-empty" withBorder radius="lg">
           <Title order={2}>Start with your watch history</Title>
           <Text c="dimmed" mt="sm">
@@ -146,7 +154,7 @@ export function LibraryPanel({
     `/profile/library/${status}${mediaFilter === "all" ? "" : `?media_type=${mediaFilter}`}`;
   return (
     <>
-      {heading}
+      {top}
       <LibraryControls
         mediaFilter={mediaFilter}
         onMediaFilterChange={(next) => {
