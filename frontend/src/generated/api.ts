@@ -47,15 +47,18 @@ import type {
   GetAuthStatus200,
   GetCalendarDatesParams,
   GetCalendarParams,
+  GetCommunityStatsParams,
   GetCommunityUsersParams,
   GetCommunityUsersUserIDActivityParams,
   GetCommunityUsersUserIDLibraryParams,
+  GetCommunityUsersUserIDStatsParams,
   GetFeedParams,
   GetImportsWelcome200,
   GetLibraryParams,
   GetPeopleTmdbID200,
   GetPlaysParams,
   GetProfilePlexWebhookEventsId200,
+  GetProfileStatsParams,
   GetPublicTrendingParams,
   GetSearchParams,
   GetSeasonsSeasonIDEpisodesParams,
@@ -100,6 +103,7 @@ import type {
   UpdateLibraryRequest,
   User,
   UsersPage,
+  WatchStats,
   WatchThroughRequest,
   WatchThroughResponse,
   WebPushSubscription,
@@ -2478,6 +2482,137 @@ export const usePatchProfileActivitySettings = <
 > => {
   return useMutation(getPatchProfileActivitySettingsMutationOptions(options), queryClient);
 };
+
+export const getGetProfileStatsUrl = (params?: GetProfileStatsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/profile/stats?${stringifiedParams}` : `/profile/stats`;
+};
+
+/**
+ * @summary Get the authenticated user's watch totals
+ */
+export const getProfileStats = async (
+  params?: GetProfileStatsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<WatchStats> => {
+  return customFetch<WatchStats>(getGetProfileStatsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProfileStatsQueryKey = (params?: GetProfileStatsParams) => {
+  return [`/profile/stats`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetProfileStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProfileStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params?: GetProfileStatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfileStats>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetProfileStatsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfileStats>>> = ({ signal }) =>
+    getProfileStats(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProfileStats>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetProfileStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getProfileStats>>>;
+export type GetProfileStatsQueryError = BadRequestResponse | UnauthorizedResponse;
+
+export function useGetProfileStats<
+  TData = Awaited<ReturnType<typeof getProfileStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params: undefined | GetProfileStatsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfileStats>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProfileStats>>,
+          TError,
+          Awaited<ReturnType<typeof getProfileStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetProfileStats<
+  TData = Awaited<ReturnType<typeof getProfileStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params?: GetProfileStatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfileStats>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProfileStats>>,
+          TError,
+          Awaited<ReturnType<typeof getProfileStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetProfileStats<
+  TData = Awaited<ReturnType<typeof getProfileStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params?: GetProfileStatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfileStats>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get the authenticated user's watch totals
+ */
+
+export function useGetProfileStats<
+  TData = Awaited<ReturnType<typeof getProfileStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params?: GetProfileStatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfileStats>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetProfileStatsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getPatchProfilePushoverSettingsUrl = () => {
   return `/profile/pushover-settings`;
@@ -5063,6 +5198,304 @@ export function useGetCommunityUsersUserIDActivity<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetCommunityUsersUserIDActivityQueryOptions(userID, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetCommunityStatsUrl = (params?: GetCommunityStatsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/community/stats?${stringifiedParams}`
+    : `/community/stats`;
+};
+
+/**
+ * @summary Rank the authenticated user and users sharing with the instance by time watched
+ */
+export const getCommunityStats = async (
+  params?: GetCommunityStatsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<WatchStats[]> => {
+  return customFetch<WatchStats[]>(getGetCommunityStatsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCommunityStatsQueryKey = (params?: GetCommunityStatsParams) => {
+  return [`/community/stats`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetCommunityStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCommunityStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params?: GetCommunityStatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityStats>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCommunityStatsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunityStats>>> = ({ signal }) =>
+    getCommunityStats(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCommunityStats>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCommunityStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCommunityStats>>
+>;
+export type GetCommunityStatsQueryError = BadRequestResponse | UnauthorizedResponse;
+
+export function useGetCommunityStats<
+  TData = Awaited<ReturnType<typeof getCommunityStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params: undefined | GetCommunityStatsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityStats>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityStats>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCommunityStats<
+  TData = Awaited<ReturnType<typeof getCommunityStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params?: GetCommunityStatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityStats>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityStats>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCommunityStats<
+  TData = Awaited<ReturnType<typeof getCommunityStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params?: GetCommunityStatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityStats>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Rank the authenticated user and users sharing with the instance by time watched
+ */
+
+export function useGetCommunityStats<
+  TData = Awaited<ReturnType<typeof getCommunityStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse,
+>(
+  params?: GetCommunityStatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityStats>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCommunityStatsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetCommunityUsersUserIDStatsUrl = (
+  userID: string,
+  params?: GetCommunityUsersUserIDStatsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/community/users/${userID}/stats?${stringifiedParams}`
+    : `/community/users/${userID}/stats`;
+};
+
+/**
+ * @summary Get a user's watch totals when shared with the instance
+ */
+export const getCommunityUsersUserIDStats = async (
+  userID: string,
+  params?: GetCommunityUsersUserIDStatsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<WatchStats> => {
+  return customFetch<WatchStats>(getGetCommunityUsersUserIDStatsUrl(userID, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCommunityUsersUserIDStatsQueryKey = (
+  userID: string,
+  params?: GetCommunityUsersUserIDStatsParams,
+) => {
+  return [`/community/users/${userID}/stats`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetCommunityUsersUserIDStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse | void,
+>(
+  userID: string,
+  params?: GetCommunityUsersUserIDStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCommunityUsersUserIDStatsQueryKey(userID, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>> = ({
+    signal,
+  }) => getCommunityUsersUserIDStats(userID, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: userID !== null && userID !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetCommunityUsersUserIDStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>
+>;
+export type GetCommunityUsersUserIDStatsQueryError =
+  BadRequestResponse | UnauthorizedResponse | void;
+
+export function useGetCommunityUsersUserIDStats<
+  TData = Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse | void,
+>(
+  userID: string,
+  params: undefined | GetCommunityUsersUserIDStatsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCommunityUsersUserIDStats<
+  TData = Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse | void,
+>(
+  userID: string,
+  params?: GetCommunityUsersUserIDStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCommunityUsersUserIDStats<
+  TData = Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse | void,
+>(
+  userID: string,
+  params?: GetCommunityUsersUserIDStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get a user's watch totals when shared with the instance
+ */
+
+export function useGetCommunityUsersUserIDStats<
+  TData = Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>,
+  TError = BadRequestResponse | UnauthorizedResponse | void,
+>(
+  userID: string,
+  params?: GetCommunityUsersUserIDStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCommunityUsersUserIDStats>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCommunityUsersUserIDStatsQueryOptions(userID, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

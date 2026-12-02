@@ -192,6 +192,16 @@ paths:
         '204': { description: Activity setting updated }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /profile/stats:
+    get:
+      summary: Get the authenticated user's watch totals
+      security: [{ sessionCookie: [] }, { bearerToken: [] }]
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: [all, 7d, 30d, 1y], default: all }, description: 'Count plays from the last 7, 30 or 365 days, or all time.' }
+      responses:
+        '200': { description: Watch totals, content: { application/json: { schema: { $ref: '#/components/schemas/WatchStats' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /profile/pushover-settings:
     patch:
       summary: Save the authenticated user's Pushover app token, user key, and notification preference
@@ -413,6 +423,29 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Activity is private }
+        '404': { description: User not found }
+  /community/stats:
+    get:
+      summary: Rank the authenticated user and users sharing with the instance by time watched
+      security: [{ sessionCookie: [] }, { bearerToken: [] }]
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: [all, 7d, 30d, 1y], default: all }, description: 'Count plays from the last 7, 30 or 365 days, or all time.' }
+      responses:
+        '200': { description: 'Ranking, most time watched first', content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/WatchStats' } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /community/users/{userID}/stats:
+    get:
+      summary: Get a user's watch totals when shared with the instance
+      security: [{ sessionCookie: [] }, { bearerToken: [] }]
+      parameters:
+        - { name: userID, in: path, required: true, schema: { type: string } }
+        - { name: range, in: query, schema: { type: string, enum: [all, 7d, 30d, 1y], default: all }, description: 'Count plays from the last 7, 30 or 365 days, or all time.' }
+      responses:
+        '200': { description: Watch totals, content: { application/json: { schema: { $ref: '#/components/schemas/WatchStats' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Stats are private }
         '404': { description: User not found }
   /export/json:
     get:
@@ -1130,6 +1163,16 @@ components:
       properties:
         id: { type: string }
         name: { type: string }
+    WatchStats:
+      type: object
+      required: [user_id, display_name, episodes, movies, episode_minutes, movie_minutes]
+      properties:
+        user_id: { type: string }
+        display_name: { type: string }
+        episodes: { type: integer, description: Episode plays, rewatches included. }
+        movies: { type: integer, description: Movie plays, rewatches included. }
+        episode_minutes: { type: integer, description: 'Episode runtime watched; an episode without a runtime uses its show''s average.' }
+        movie_minutes: { type: integer, description: Movie runtime watched; movies without metadata count 0. }
     CommunityProfile:
       type: object
       required: [id, name, sharing]

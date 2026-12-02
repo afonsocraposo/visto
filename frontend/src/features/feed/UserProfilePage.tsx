@@ -11,6 +11,8 @@ import { ListSkeleton } from "../../components/ListSkeleton";
 import { useUserQueryKey } from "../auth/SessionContext";
 import { api, APIRequestError } from "../../lib/api";
 import { pageURL } from "../../lib/pagination";
+import { readStoredChoice, writeStoredChoice } from "../../lib/browserStorage";
+import { StatsPanel, profileSectionKey } from "../stats/StatsPanel";
 import type { LibrarySort } from "../library/librarySort";
 import type { LibraryMediaFilter } from "../library/mediaFilter";
 import {
@@ -55,7 +57,14 @@ export function UserProfilePage({
   onOpenList: (status: LibraryStatus, mediaFilter: LibraryMediaFilter) => void;
 }) {
   const userQueryKey = useUserQueryKey();
-  const [section, setSection] = useState<"library" | "activity">("library");
+  const [section, setSection] = useState(() =>
+    readStoredChoice(
+      "session",
+      profileSectionKey,
+      ["library", "activity", "stats"] as const,
+      "library",
+    ),
+  );
   const base = `/api/v1/community/users/${encodeURIComponent(userID)}`;
   const profile = useQuery({
     queryKey: userQueryKey("community-profile", userID),
@@ -123,13 +132,21 @@ export function UserProfilePage({
               <SectionTabs
                 label="Profile sections"
                 value={section}
-                onChange={setSection}
+                onChange={(next) => {
+                  setSection(next);
+                  writeStoredChoice("session", profileSectionKey, next);
+                }}
                 options={[
                   { value: "library", label: "Library" },
                   { value: "activity", label: "Recent activity" },
+                  { value: "stats", label: "Stats" },
                 ]}
               />
-              {section === "library" ? (
+              {section === "stats" ? (
+                <div key="stats" className="section-panel">
+                  <StatsPanel userID={userID} name={profile.data.name} />
+                </div>
+              ) : section === "library" ? (
                 <div key="library" className="section-panel">
                   <CommunityLibraryOverview
                     key={userID}
