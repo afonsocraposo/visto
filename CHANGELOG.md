@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/afonsocraposo/visto/compare/v0.29.2...v0.30.0) (2026-12-02)
+
+
+### Features
+
+* watch stats, instance ranking and a what's new dialog ([#80](https://github.com/afonsocraposo/visto/issues/80)) ([f8ebd04](https://github.com/afonsocraposo/visto/commit/f8ebd044bccbbe25a3179372ef7bd77fe427c650))
+
 ## [0.29.2](https://github.com/afonsocraposo/visto/compare/v0.29.1...v0.29.2) (2026-11-26)
 
 
