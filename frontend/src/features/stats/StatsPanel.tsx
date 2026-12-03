@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Paper, SegmentedControl, Skeleton, Text, UnstyledButton } from "@mantine/core";
-import { useReducedMotion } from "@mantine/hooks";
 import { AccountAvatar } from "../../components/AccountAvatar";
 import { QueryError } from "../../components/QueryError";
 import { useSessionUserID, useUserQueryKey } from "../auth/SessionContext";
@@ -32,44 +31,6 @@ function useStatsRange() {
     />
   );
   return [range, control] as const;
-}
-
-/** Eases a number up to its new value; jumps straight there when motion is reduced. */
-function useCountUp(target: number) {
-  const reduceMotion = useReducedMotion();
-  const [value, setValue] = useState(reduceMotion ? target : 0);
-  const current = useRef(value);
-  useEffect(() => {
-    if (reduceMotion) {
-      current.current = target;
-      setValue(target);
-      return;
-    }
-    const origin = current.current;
-    const start = performance.now();
-    let frame = requestAnimationFrame(function step(now) {
-      const progress = Math.min(1, (now - start) / 700);
-      current.current = origin + (target - origin) * (1 - (1 - progress) ** 3);
-      setValue(current.current);
-      if (progress < 1) frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [target, reduceMotion]);
-  return Math.round(value);
-}
-
-function WatchTime({ minutes }: { minutes: number }) {
-  return <>{formatWatchTime(useCountUp(minutes))}</>;
-}
-
-function Count({ value, unit }: { value: number; unit: string }) {
-  const shown = useCountUp(value);
-  return (
-    <>
-      {shown.toLocaleString()} {unit}
-      {value === 1 ? "" : "s"}
-    </>
-  );
 }
 
 function Bar({ value, max }: { value: number; max: number }) {
@@ -128,11 +89,10 @@ export function StatsPanel({ userID, name }: { userID?: string; name?: string })
               <Text className="section-kicker">{kind.label}</Text>
               {other === undefined ? (
                 <>
-                  <p className="stats-time">
-                    <WatchTime minutes={me} />
-                  </p>
+                  <p className="stats-time">{formatWatchTime(me)}</p>
                   <Text c="dimmed">
-                    <Count value={mine.data![kind.count]} unit={kind.unit} />
+                    {mine.data![kind.count].toLocaleString()} {kind.unit}
+                    {mine.data![kind.count] === 1 ? "" : "s"}
                   </Text>
                 </>
               ) : (
@@ -143,9 +103,7 @@ export function StatsPanel({ userID, name }: { userID?: string; name?: string })
                   ].map((row) => (
                     <div key={row.who} className="stats-compare-row">
                       <span className="stats-compare-name">{row.who}</span>
-                      <span className="stats-compare-time">
-                        <WatchTime minutes={row.minutes} />
-                      </span>
+                      <span className="stats-compare-time">{formatWatchTime(row.minutes)}</span>
                       <Bar value={row.minutes} max={Math.max(me, other)} />
                     </div>
                   ))}
@@ -202,9 +160,7 @@ export function RankingPanel({ onOpenUser }: { onOpenUser?: (userID: string) => 
                     {row.movies.toLocaleString()} movie{row.movies === 1 ? "" : "s"}
                   </Text>
                 </span>
-                <span className="ranking-time">
-                  <WatchTime minutes={total(row)} />
-                </span>
+                <span className="ranking-time">{formatWatchTime(total(row))}</span>
               </>
             );
             return (
