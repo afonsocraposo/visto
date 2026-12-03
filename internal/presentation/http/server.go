@@ -131,10 +131,23 @@ func singlePageApp(webDir string) http.Handler {
 	index := filepath.Join(webDir, "index.html")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requested := filepath.Join(webDir, filepath.Clean("/"+r.URL.Path))
+		assets := strings.HasPrefix(r.URL.Path, "/assets/")
 		if info, err := os.Stat(requested); err == nil && !info.IsDir() {
+			if assets {
+				// Build files are content-hashed, so a name never changes meaning.
+				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			}
 			files.ServeHTTP(w, r)
 			return
 		}
+		if assets {
+			// A build file removed by a deploy must 404: answering with index.html makes the
+			// browser run HTML as a script and the page goes blank.
+			http.NotFound(w, r)
+			return
+		}
+		// Revalidate the shell every time so a deploy never leaves it pointing at removed files.
+		w.Header().Set("Cache-Control", "no-cache")
 		http.ServeFile(w, r, index)
 	})
 }
