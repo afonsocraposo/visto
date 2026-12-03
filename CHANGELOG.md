@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.2](https://github.com/afonsocraposo/visto/compare/v0.30.1...v0.30.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* show stats without counting up from zero ([#84](https://github.com/afonsocraposo/visto/issues/84)) ([d5496f9](https://github.com/afonsocraposo/visto/commit/d5496f9128d359f317b1b522af35c2333de86000))
+
 ## [0.30.1](https://github.com/afonsocraposo/visto/compare/v0.30.0...v0.30.1) (2026-12-03)
 
 
