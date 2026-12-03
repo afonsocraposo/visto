@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.1](https://github.com/afonsocraposo/visto/compare/v0.30.0...v0.30.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* keep the app loadable after a deploy ([#82](https://github.com/afonsocraposo/visto/issues/82)) ([52b0eb3](https://github.com/afonsocraposo/visto/commit/52b0eb3a19fdaa8a9500d9df95f230afd8f0a4d9))
+
 ## [0.30.0](https://github.com/afonsocraposo/visto/compare/v0.29.2...v0.30.0) (2026-12-02)
 
 
